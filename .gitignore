@@ -37,3 +37,7 @@ logs/
 *.bak.*
 native/target/
 native/gen/
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
