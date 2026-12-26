@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import contextlib
+import os
 import sqlite3
+import sys
 import time
 from collections.abc import Generator
 from dataclasses import dataclass
@@ -104,8 +106,13 @@ CREATE INDEX IF NOT EXISTS idx_work_tropes_trope ON work_tropes(trope_ns, trope_
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def _repo_path(value: str) -> str:
-    return value if Path(value).is_absolute() else str(_REPO_ROOT / value)
+# The installed app unpacks itself into a temporary folder that is deleted on exit, so what
+# it writes goes to the same folder as tvtropes_mcp.config uses.
+_DATA_ROOT = Path(os.environ["LOCALAPPDATA"]) / "ai.fleet.tvtropes-mcp" if getattr(sys, "frozen", False) else _REPO_ROOT
+
+
+def _repo_path(value: str, root: Path = _REPO_ROOT) -> str:
+    return value if Path(value).is_absolute() else str(root / value)
 
 
 @dataclass
@@ -153,8 +160,8 @@ class Config:
     scraping_api_key: str = ""
 
     def __post_init__(self) -> None:
-        self.cache_dir = _repo_path(self.cache_dir)
-        self.db_path = _repo_path(self.db_path)
+        self.cache_dir = _repo_path(self.cache_dir, _DATA_ROOT)
+        self.db_path = _repo_path(self.db_path, _DATA_ROOT)
 
 
 def load_config(config_path: str | Path = "scraper/config.yaml") -> Config:

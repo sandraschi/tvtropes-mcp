@@ -1,12 +1,18 @@
 """Runtime configuration for tvtropes-mcp."""
 
+import os
+import sys
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Relative paths resolve against the repo root, never the CWD: Claude Desktop
 # spawns stdio servers with cwd=C:\Windows\System32 (BUG-063).
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+if getattr(sys, "frozen", False):
+    # The installed app unpacks itself into a temporary folder that is deleted on exit.
+    _REPO_ROOT = Path(os.environ["LOCALAPPDATA"]) / "ai.fleet.tvtropes-mcp"
+else:
+    _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):

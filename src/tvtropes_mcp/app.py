@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import APIRouter, FastAPI, Request
 
+from tvtropes_mcp import __version__
 from tvtropes_mcp.config import load_settings
 from tvtropes_mcp.db import (
     ensure_db,
@@ -19,6 +20,7 @@ from tvtropes_mcp.db import (
     scraper_status as db_scraper_status,
 )
 from tvtropes_mcp.log_ring import install_log_ring
+from tvtropes_mcp.request_log import setup_request_log
 from tvtropes_mcp.scraper_manager import ScraperManager
 from tvtropes_mcp.server import mcp
 
@@ -58,7 +60,7 @@ async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "tvtropes-mcp",
-        "version": "0.2.0",
+        "version": __version__,
         "uptime_seconds": int(time.time() - _start_time),
         "tool_count": len(tools),
         "providers": {
@@ -82,7 +84,7 @@ async def api_diagnostics() -> dict[str, Any]:
     return {
         "status": "ok",
         "server": "tvtropes-mcp",
-        "version": "0.2.0",
+        "version": __version__,
         "uptime_seconds": int(time.time() - _start_time),
         "tool_count": len(tools),
         "tools": tools_list,
@@ -175,7 +177,11 @@ async def api_restart() -> dict[str, Any]:
     is sent), then tells NSSM to restart the service. The backend process
     dies and NSSM starts a fresh one.
     """
+    import sys
     import threading
+
+    if getattr(sys, "frozen", False):
+        return {"success": False, "message": "Close and reopen the app to restart its backend."}
 
     def _do_restart():
         import subprocess
@@ -187,6 +193,7 @@ async def api_restart() -> dict[str, Any]:
                 ["nssm", "restart", "tvtropes-mcp"],
                 capture_output=True,
                 timeout=30,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except Exception as exc:
             log.error("Restart failed: %s", exc)
@@ -661,7 +668,7 @@ async def api_bridge() -> dict[str, Any]:
     s = load_settings()
     return {
         "service": "tvtropes-mcp",
-        "version": "0.2.0",
+        "version": __version__,
         "webapp_url": "http://127.0.0.1:10965",
         "deep_link_format": "http://127.0.0.1:10965/?lookup={namespace}/{page_name}",
         "api_lookup": f"http://{s.host}:{s.port}/api/lookup/title?title={{title}}&hint={{hint}}",
@@ -1011,7 +1018,7 @@ async def api_capabilities() -> dict[str, Any]:
     tools = await _mcp.list_tools()
     return {
         "service": "tvtropes-mcp",
-        "version": "0.2.0",
+        "version": __version__,
         "transports": {
             "http": "/mcp",
             "stdio": "uv run python -m tvtropes_mcp --stdio",
@@ -1142,7 +1149,7 @@ def build_app() -> FastAPI:
 
     app = FastAPI(
         title="tvtropes-mcp",
-        version="0.2.0",
+        version=__version__,
         lifespan=_lifespan,
     )
     app.add_middleware(
@@ -1161,6 +1168,7 @@ def build_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    setup_request_log(app)
     app.include_router(router)
     app.mount("/mcp", mcp_http)
 
@@ -1172,7 +1180,7 @@ def build_app() -> FastAPI:
     async def root() -> dict[str, Any]:
         return {
             "service": "tvtropes-mcp",
-            "version": "0.2.0",
+            "version": __version__,
             "transports": {
                 "stdio": {
                     "command": "uv",
@@ -1193,7 +1201,7 @@ def build_app() -> FastAPI:
         base = f"http://{s.host}:{s.port}"
         return {
             "name": "tvtropes-mcp",
-            "version": "0.2.0",
+            "version": __version__,
             "repository": "https://github.com/sandraschi/tvtropes-mcp",
             "transports": {
                 "stdio": {

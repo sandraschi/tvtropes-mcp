@@ -592,7 +592,7 @@ async def show_status_card(ctx: Context | None = None) -> ToolResult:
         Metric(label="Daily", value=str(db_stats.get("daily", 0)))
         Heading("Server")
         Metric(label="Tools", value=str(len(tools) if tools else 13))
-        Metric(label="Backend", value="10964")
+        Metric(label="Backend", value=str(_settings.port))
     return ToolResult(
         content=f"tvtropes-mcp: {db_stats.get('tropes', 0)} tropes, "
         f"{db_stats.get('trope_relations', 0)} relations, "
