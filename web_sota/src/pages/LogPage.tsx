@@ -48,7 +48,8 @@ export function LogPage() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-scroll on entries change without reading it.
   useEffect(() => {
-    if (!paused) endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const box = endRef.current?.parentElement;
+    if (!paused && box) box.scrollTop = box.scrollHeight;
   }, [entries, paused]);
 
   const exportLogs = async () => {

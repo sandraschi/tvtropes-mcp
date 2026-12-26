@@ -83,7 +83,8 @@ export function ChatPage() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-scroll on messages change without reading it.
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const box = chatEndRef.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages]);
 
   useEffect(() => {

@@ -45,7 +45,7 @@ export function AppLayout() {
   const loc = useLocation();
 
   return (
-    <div className="min-h-screen flex text-foreground">
+    <div className="h-screen overflow-clip flex text-foreground">
       <aside
         className={cn(
           "hidden md:flex flex-col border-r border-border bg-card/40 backdrop-blur-xl h-screen sticky top-0 z-30 transition-all duration-300",
@@ -111,7 +111,11 @@ export function AppLayout() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen pt-12 md:pt-0 pb-12">
+      {/* The key makes every page start at its top. */}
+      <div
+        key={loc.pathname}
+        className="flex-1 flex flex-col min-w-0 overflow-y-auto pt-12 md:pt-0 pb-12"
+      >
         <header className="hidden md:flex h-14 items-center border-b border-border/60 px-6 bg-background/40 backdrop-blur-sm sticky top-0 z-20">
           <div className="text-sm text-muted-foreground">
             MCP HTTP proxied at <code className="text-primary">/mcp</code> · API{" "}

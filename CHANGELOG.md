@@ -39,6 +39,7 @@ All notable changes to tvtropes-mcp are documented here.
   `core.autocrlf` checkouts
 
 ### Fixed
+- In a small window, pages could open scrolled down, and Chat and Log moved the whole page.
 - The desktop app did not start on a PC without the Microsoft Visual C++ runtime. The runtime is now built in.
 - The desktop app's window had no backend address, so no page could load data. The live status on the Home page had the
   same fault.
