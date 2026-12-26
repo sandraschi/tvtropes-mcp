@@ -21,6 +21,9 @@ $stagedScraper = Join-Path $RepoRoot 'mcpb\scraper'
 if (Test-Path $stagedScraper) { Remove-Item -Recurse -Force $stagedScraper }
 New-Item -ItemType Directory -Path $stagedScraper | Out-Null
 Copy-Item "$RepoRoot\scraper\*.py", "$RepoRoot\scraper\config.yaml" $stagedScraper
+# The pipeline starts the packed server as a test: on its own port, and without crawling.
+$env:TVTROPES_MCP_PORT = '39812'
+$env:TVTROPES_MCP_AUTOSTART = '0'
 try {
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Central -RepoRoot $RepoRoot
     if ($LASTEXITCODE -ne 0) { throw "fleet-mcpb-pack.ps1 failed (exit $LASTEXITCODE)" }
