@@ -1,4 +1,11 @@
-const base = "";
+// Empty in development, where Vite proxies /api. The installed window has no proxy, so
+// native/build.ps1 builds the backend address in.
+const base = import.meta.env.VITE_API_BASE ?? "";
+
+export function apiUrl(path: string): string {
+  return `${base}${path}`;
+}
+
 const TIMEOUT_MS = 30_000;
 
 async function parseErr(r: Response): Promise<string> {

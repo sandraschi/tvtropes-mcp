@@ -18,7 +18,7 @@ export function LoggerPanel() {
   return (
     <div
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur-md transition-all md:pl-64",
+        "fixed bottom-0 left-0 right-0 z-20 border-t border-border bg-background/95 backdrop-blur-md transition-all md:pl-64",
         !open && "h-10",
       )}
     >

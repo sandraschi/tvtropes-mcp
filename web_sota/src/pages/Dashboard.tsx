@@ -10,7 +10,7 @@ import {
   Square,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiGet, apiPost } from "@/api/client";
+import { apiGet, apiPost, apiUrl } from "@/api/client";
 import { PageHero } from "@/components/layout/PageHero";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -102,7 +102,7 @@ export function Dashboard() {
     // SSE for live updates (replaces polling for status refresh)
     let es: EventSource | undefined;
     try {
-      es = new EventSource("/api/events");
+      es = new EventSource(apiUrl("/api/events"));
       es.onmessage = (e) => {
         try {
           const data = JSON.parse(e.data);
