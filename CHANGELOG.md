@@ -22,6 +22,8 @@ All notable changes to tvtropes-mcp are documented here.
   `dangerouslySetInnerHTML`); covered by `tests/test_content_extractor.py`
 
 ### Changed
+- The desktop app no longer crawls tvtropes.org by itself. Press Start on the Home page. The development server and the
+  service still start crawling on their own.
 - **CORS locked down** — explicit origins + LAN/Tailscale regex instead of
   `allow_origins=["*"]`
 - **`POST /api/shutdown` orderly exit** — responds 200 then `os._exit(0)`
@@ -37,6 +39,7 @@ All notable changes to tvtropes-mcp are documented here.
   `core.autocrlf` checkouts
 
 ### Fixed
+- The desktop app did not start on a PC without the Microsoft Visual C++ runtime. The runtime is now built in.
 - The desktop app's window had no backend address, so no page could load data. The live status on the Home page had the
   same fault.
 - The desktop app kept its database, settings and page cache in the temporary folder. They are now in

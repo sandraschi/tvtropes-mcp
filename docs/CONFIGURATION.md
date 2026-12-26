@@ -36,7 +36,7 @@ repo root is loaded automatically. Copy `.env.example` to `.env` to start.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `TVTROPES_MCP_AUTOSTART` | `1` | Set to `0` to skip crawler auto-start on import. `tests/conftest.py` sets this — a bare import must never start background work |
+| `TVTROPES_MCP_AUTOSTART` | `1` | Set to `0` to skip crawler auto-start on import. `tests/conftest.py` sets this - a bare import must never start background work. The desktop app sets it too: there the crawler starts with the Start button |
 
 ## User settings (persisted)
 

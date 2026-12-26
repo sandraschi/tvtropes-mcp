@@ -226,7 +226,7 @@ export function Dashboard() {
 
       {err && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm">
-          API: {err} — is the backend running on port 10964?
+          API: {err} - is the backend running?
         </div>
       )}
 

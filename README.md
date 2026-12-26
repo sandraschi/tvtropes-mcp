@@ -18,8 +18,8 @@ own backend (port 11344), so Python is not needed.
 **Claude Desktop:** download `tvtropes-mcp-0.2.1.mcpb` from the same page and open it with Claude Desktop. It needs
 [uv](https://docs.astral.sh/uv/).
 
-The mirror starts empty. The desktop app starts its crawler when it opens and downloads pages from tvtropes.org slowly
-(one page every 8 to 15 seconds, at most 7,000 a day). You can pause or stop it on the Home page. Turning pages into
+The mirror starts empty. Press Start on the Home page to let the crawler download pages from tvtropes.org slowly
+(one page every 8 to 15 seconds, at most 7,000 a day). It runs until you pause it, stop it or close the app. Turning pages into
 structured tropes needs [Ollama](https://ollama.com) or LM Studio on your PC.
 
 ---
@@ -43,7 +43,7 @@ structured tropes needs [Ollama](https://ollama.com) or LM Studio on your PC.
 
 1. Install the app as described in [Install](#install) and start **TVTropes MCP**.
 2. On the Home page, wait until the status shows that the API is reachable.
-3. Enter a page such as `Series/BreakingBad` in the crawl box, or let the background crawler work.
+3. Enter a page such as `Series/BreakingBad` in the crawl box, or press Start to let the background crawler work.
 4. Open **Pages** to read what has been downloaded.
 
 ### From source

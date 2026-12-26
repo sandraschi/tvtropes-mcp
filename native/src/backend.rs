@@ -190,6 +190,8 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .env("TVTROPES_MCP_HOST", "127.0.0.1")
         .env_remove("MCP_TRANSPORT")
         .env("TVTROPES_TAURI", "1")
+        // Crawling starts only when the user presses Start on the Home page.
+        .env("TVTROPES_MCP_AUTOSTART", "0")
         .stdout(Stdio::null())
         .stderr(Stdio::null());
 
