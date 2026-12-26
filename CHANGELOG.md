@@ -2,9 +2,10 @@
 
 All notable changes to tvtropes-mcp are documented here.
 
-## [Unreleased] — 2026-10-25 (assfix)
+## [0.2.1] - 2026-12-26
 
 ### Added
+- `GET /api/v1/request-log`: method, path and status of recent requests, used by the installer test.
 - **`vector_status` tool (17th)** — LanceDB vector count plus rebuild job
   states; read-only half of the RAG reindex flow for agents
 - **`POST /api/vector/rebuild` is now a job queue** — returns `job_id`
@@ -36,6 +37,19 @@ All notable changes to tvtropes-mcp are documented here.
   `core.autocrlf` checkouts
 
 ### Fixed
+- The desktop app's window had no backend address, so no page could load data. The live status on the Home page had the
+  same fault.
+- The desktop app kept its database, settings and page cache in the temporary folder. They are now in
+  `%LOCALAPPDATA%\ai.fleet.tvtropes-mcp`.
+- The desktop app uses its own port 11344 instead of 10964. It used to attach to a development server on that port, or
+  end whatever program held it.
+- The packaged backend lacked the numpy and pyarrow libraries that semantic search needs.
+- The desktop app could open a console window while starting.
+- The log bar at the bottom covered the last links in the sidebar.
+- "Restart Backend" reported success in the desktop app without restarting anything. It now says to reopen the app.
+- The Claude Desktop bundle lacked the `scraper` package and could not start.
+- The version was given as 0.1.0 or 0.2.0 depending on the file.
+- The bootstrap test crawled the real website for many minutes. It now runs offline.
 - Closing the desktop app left its backend server running, and the next start used that old server, also after
   an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
   earlier run left behind. A working dev server or service on the port is not touched.

@@ -16,6 +16,38 @@ uv run pre-commit install   # hooks are gates, not suggestions
 cd web_sota; npm install; cd ..
 ```
 
+## Run from source
+
+```powershell
+git clone https://github.com/sandraschi/tvtropes-mcp
+cd tvtropes-mcp
+just
+```
+
+This opens an interactive dashboard showing all available commands. Run `just bootstrap` to install dependencies, then
+`just serve` or `just dev` to start.
+
+Without `just`:
+
+```powershell
+uv sync --extra dev
+uv run python -m tvtropes_mcp --serve
+# API :10964, dashboard :10965
+```
+
+## Installer and bundle
+
+```powershell
+uv sync --all-extras --all-groups
+powershell.exe -NoProfile -File native/build.ps1   # dist/tvtropes-mcp-<version>-setup.exe
+just mcpb-pack                                     # dist/tvtropes-mcp-v<version>.mcpb
+just cua-nsis-test                                 # installs, tests and removes the installer; needs the screen
+```
+
+The installed app uses backend port 11344 (`BACKEND_PORT` in `native/src/backend.rs`, `$OperatorPort` in
+`native/build.ps1`, the CSP in `native/tauri.conf.json`, `scripts/cua-nsis-config.json`). Change all four together.
+Its data is in `%LOCALAPPDATA%\ai.fleet.tvtropes-mcp`.
+
 ## Daily loop
 
 | Task | Command |

@@ -1,5 +1,22 @@
 # Installation
 
+## Desktop app for Windows
+
+1. Download `tvtropes-mcp-0.2.1-setup.exe` from [Releases](https://github.com/sandraschi/tvtropes-mcp/releases/latest) and run it. It installs for the current user,
+   without administrator rights.
+2. The installer is not signed. If SmartScreen stops it, choose **More info > Run anyway**.
+
+The app uses its own backend port 11344. Its database, settings and page cache are in
+`%LOCALAPPDATA%\ai.fleet.tvtropes-mcp`. Optional settings go into a `.env` file in that folder; the names are in
+`.env.example` in the app's `resources` folder.
+
+## Claude Desktop bundle
+
+Download `tvtropes-mcp-0.2.1.mcpb` from the same page and open it with Claude Desktop. It needs
+[uv](https://docs.astral.sh/uv/).
+
+The rest of this page is about running from source.
+
 ## 🚀 Quick Start (recommended)
 
 ```powershell

@@ -10,7 +10,7 @@ repo root is loaded automatically. Copy `.env.example` to `.env` to start.
 |---|---|---|
 | `TVTROPES_MCP_HOST` | `127.0.0.1` | FastAPI bind address (never `0.0.0.0` on a dev box) |
 | `TVTROPES_MCP_PORT` | `10964` | Backend + MCP HTTP. Dashboard is `10965` (Vite / Tauri) |
-| `TVTROPES_MCP_DATA_DIR` | `<repo>/data` | SQLite DB + scraper cache. Relative paths resolve against the repo root, never the CWD (Claude Desktop spawns stdio with `cwd=C:\Windows\System32`) |
+| `TVTROPES_MCP_DATA_DIR` | `<repo>/data`, in the installed app `%LOCALAPPDATA%\ai.fleet.tvtropes-mcp\data` | SQLite DB + scraper cache. Relative paths resolve against the repo root, never the CWD (Claude Desktop spawns stdio with `cwd=C:\Windows\System32`) |
 
 ## Ollama extraction
 

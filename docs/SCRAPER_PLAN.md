@@ -51,11 +51,15 @@ Supporting tactics:
 
 ```python
 BLOCK_SIGNALS = [
-    "Just a moment", "Checking your browser",
-    "cf-browser-verification", "Ray ID",
-    "Please enable JavaScript", "DDoS protection by Cloudflare",
+    "Just a moment",
+    "Checking your browser",
+    "cf-browser-verification",
+    "Ray ID",
+    "Please enable JavaScript",
+    "DDoS protection by Cloudflare",
     "cf_clearance",
 ]
+
 
 def is_cloudflare_blocked(html: str) -> bool:
     return any(signal in html for signal in BLOCK_SIGNALS)
