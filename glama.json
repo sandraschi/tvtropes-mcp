@@ -1,9 +1,9 @@
 {
   "$schema": "https://glama.ai/schemas/mcp.json",
   "name": "tvtropes-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "TVTropes local mirror: polite curl_cffi crawler, SQLite FTS5 storage, LanceDB vector search, 17 FastMCP tools, React dashboard (10964/10965), Calibre cross-reference.",
-  "author": "Sandra Schieder",
+  "author": "Sandra Schipal",
   "license": "MIT",
   "language": "python",
   "framework": "fastmcp",

@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.2",
   "name": "tvtropes-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "TVTropes local mirror: polite curl_cffi crawler, SQLite FTS5 + LanceDB storage, 17 FastMCP tools, React dashboard, Calibre cross-reference, cross-MCP bridge for Plex/Calibre.",
   "author": {
-    "name": "Sandra Schieder"
+    "name": "Sandra Schipal"
   },
   "server": {
     "type": "python",
