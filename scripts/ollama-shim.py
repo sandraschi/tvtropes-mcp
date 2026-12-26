@@ -16,9 +16,9 @@ import re
 from typing import Any
 
 import httpx
+import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-import uvicorn
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("ollama-shim")

@@ -1,9 +1,12 @@
-"""Tests for scraper/bootstrap.py — mock-based bootstrap tests."""
+"""Tests for scraper/bootstrap.py - mock-based bootstrap tests."""
 
 from __future__ import annotations
 
 import os
 import tempfile
+
+import httpx
+import pytest
 
 from scraper.bootstrap import (
     NAMESPACE_INDEX_PAGES,
@@ -13,7 +16,16 @@ from scraper.bootstrap import (
 from scraper.db import Config, init_db
 
 
-def test_bootstrap_runs_with_empty_db() -> None:
+def test_bootstrap_runs_with_empty_db(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Offline. Without this the test crawled the real site for many minutes.
+    def no_network(*args: object, **kwargs: object) -> httpx.Response:
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(httpx, "get", no_network)
+    monkeypatch.setattr(
+        "scraper.bootstrap.TvtropesCrawler.fetch",
+        lambda self, url: {"success": False, "html": None, "error": "offline"},
+    )
     tmp = tempfile.mkdtemp()
     db_path = os.path.join(tmp, "test.db")
     init_db(db_path)
@@ -26,7 +38,6 @@ def test_bootstrap_runs_with_empty_db() -> None:
     )
     result = run_bootstrap(db_path, config)
     assert result["success"] is True
-    # In mock mode (no curl_cffi), bootstrap won't actually fetch sitemap but won't crash
     import shutil
 
     shutil.rmtree(tmp, ignore_errors=True)
