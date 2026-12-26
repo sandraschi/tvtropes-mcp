@@ -1,9 +1,8 @@
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::io::Write;
+use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::str::FromStr;
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -14,8 +13,8 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "tvtropes-mcp-backend.exe";
-const BACKEND_PORT: u16 = 10964;
-const HEALTH_PATH: &str = "/api/health";
+/// The installed app's own port. The dev server and the service use 10964.
+const BACKEND_PORT: u16 = 11344;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
@@ -104,53 +103,6 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(clean)
 }
 
-/// True if something on 127.0.0.1:port is not just bound but actually
-/// answering HTTP requests - i.e. a live, healthy backend, not a zombie
-/// that crashed mid-request and left the port bound with nothing behind it.
-/// See advanced-memory-mcp/src-tauri/src/backend.rs for the full rationale
-/// (same fix applied fleet-wide against a copied Tauri template that force-
-/// killed whatever held its backend port on every launch).
-fn port_holder_is_responsive(port: u16) -> bool {
-    let addr = match ("127.0.0.1", port).to_socket_addrs() {
-        Ok(mut addrs) => match addrs.next() {
-            Some(addr) => addr,
-            None => return false,
-        },
-        Err(_) => return false,
-    };
-    let mut stream = match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
-        Ok(s) => s,
-        Err(_) => return false,
-    };
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
-    let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
-    let request = format!("GET {HEALTH_PATH} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
-    if stream.write_all(request.as_bytes()).is_err() {
-        return false;
-    }
-    let mut buf = [0u8; 64];
-    let n = match stream.read(&mut buf) {
-        Ok(n) if n > 0 => n,
-        _ => return false,
-    };
-    String::from_utf8_lossy(&buf[..n]).split_whitespace().nth(1) == Some("200")
-}
-
-fn free_port(port: u16) {
-    #[cfg(windows)]
-    {
-        let script = format!(
-            "Get-NetTCPConnection -State Listen -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &script])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
-        thread::sleep(Duration::from_millis(300));
-    }
-}
-
 /// Stops the backend with its whole process tree: the PyInstaller onefile exe is only a
 /// launcher, and killing it alone leaves the real server running (BUG-136).
 pub fn stop_managed_child(state: &BackendProcess) {
@@ -202,25 +154,18 @@ fn stop_leftover_backend(backend_path: &std::path::Path) {
 
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
-    // First, or a server left behind by an earlier run would be used below.
-    let backend_path = materialize_backend(&app);
-    if let Ok(path) = &backend_path {
-        stop_leftover_backend(path);
+    let backend_path = materialize_backend(&app)?;
+    stop_leftover_backend(&backend_path);
+
+    let addr = SocketAddr::from(([127, 0, 0, 1], BACKEND_PORT));
+    // The check below only sees that something answers on the port, so another server
+    // there would pass for this app's backend.
+    if TcpStream::connect_timeout(&addr, Duration::from_millis(500)).is_ok() {
+        let msg = format!("Port {BACKEND_PORT} is in use by another program");
+        log_line(&app, &msg);
+        return Err(msg);
     }
 
-    // Attach to an already-healthy backend instead of killing it. A
-    // genuinely dead/hung holder still gets force-killed below, unchanged.
-    if port_holder_is_responsive(BACKEND_PORT) {
-        log_line(
-            &app,
-            &format!("port {BACKEND_PORT} already serving and responsive - attaching instead of spawning a second backend"),
-        );
-        return Ok(format!("Attached to existing backend on port {BACKEND_PORT}"));
-    }
-
-    free_port(BACKEND_PORT);
-
-    let backend_path = backend_path?;
     let workdir = app
         .path()
         .executable_dir()
@@ -239,8 +184,11 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     let mut command = Command::new(&backend_path);
     command
         .current_dir(&workdir)
-        .env("PORT", BACKEND_PORT.to_string())
-        .env("HOST", "127.0.0.1")
+        .env("MCP_PORT", BACKEND_PORT.to_string())
+        .env("MCP_HOST", "127.0.0.1")
+        .env("TVTROPES_MCP_PORT", BACKEND_PORT.to_string())
+        .env("TVTROPES_MCP_HOST", "127.0.0.1")
+        .env_remove("MCP_TRANSPORT")
         .env("TVTROPES_TAURI", "1")
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -258,7 +206,6 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
 
     state.0.lock().unwrap().replace(child);
 
-    let addr = SocketAddr::from_str(&format!("127.0.0.1:{BACKEND_PORT}")).unwrap();
     let app_health = app.clone();
     thread::spawn(move || {
         for attempt in 0..30 {
@@ -274,7 +221,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
                 }
             }
         }
-        log_line(&app_health, &format!("Backend health check FAILED — not listening on port {BACKEND_PORT} after 30 attempts"));
+        log_line(&app_health, &format!("Backend health check FAILED - not listening on port {BACKEND_PORT} after 30 attempts"));
         let _ = app_health.emit("backend-status", "error: backend not reachable");
     });
 
