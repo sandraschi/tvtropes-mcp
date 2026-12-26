@@ -2,6 +2,9 @@
 
 ## 0.2.1 - 2026-12-26
 
+The first installer would not start on a clean Windows: the window needed VCRUNTIME140.dll (fleet BUG-139).
+Fixed with `native/.cargo/config.toml`; `build.ps1` checks the exe.
+
 Windows installer and Claude Desktop bundle.
 
 | Problem | Fix |
