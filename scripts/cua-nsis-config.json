@@ -3,12 +3,13 @@
   "install_dir": "%LOCALAPPDATA%\\TVTropes MCP",
   "operator_exe": "tvtropes-mcp-native.exe",
   "backend_process_names": ["tvtropes-mcp-native", "tvtropes-mcp-backend"],
-  "backend_port": 10964,
+  "backend_port": 11344,
   "health_path": "/api/health",
   "diagnostics_path": "/api/v1/diagnostics",
-  "feature_smoke_path": "/api/v1/status",
+  "feature_smoke_path": "/api/status",
   "window_title_re": "TVTropes MCP",
   "nsis_glob": "native/target/release/bundle/nsis/TVTropes MCP_*_x64-setup.exe",
   "bridge_ok_text": "API reachable",
-  "uninstall_registry_filter": "*TVTropes*"
+  "uninstall_registry_filter": "*TVTropes*",
+  "nav_must_include": ["Home", "Trope Search", "Work Browser", "Trope Graph", "Chat", "Pages", "Log", "Settings", "Help"]
 }
