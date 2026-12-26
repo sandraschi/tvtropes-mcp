@@ -36,6 +36,9 @@ All notable changes to tvtropes-mcp are documented here.
   `core.autocrlf` checkouts
 
 ### Fixed
+- Closing the desktop app left its backend server running, and the next start used that old server, also after
+  an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
+  earlier run left behind. A working dev server or service on the port is not touched.
 - **3 e2e failures** — app no longer auto-starts the crawler on import in
   tests (`TVTROPES_MCP_AUTOSTART=0` gate in `tests/conftest.py`); tools
   assertion updated to the real registered count
