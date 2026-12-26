@@ -13,3 +13,4 @@ Windows installer and Claude Desktop bundle.
 | Data in the temporary folder of the onefile exe (BUG-046) | `%LOCALAPPDATA%\ai.fleet.tvtropes-mcp` |
 | Installed app shared port 10964 with the dev server and killed the port's owner | Own port 11344; it reports a taken port |
 | `mcpb/manifest.json` used `${PWD}`, bundle lacked `scraper/` | `${__dirname}`; `scripts/mcpb-pack.ps1` adds the package |
+| The exe stopped at start: no metadata for `email-validator`, because the spec removed the package metadata | Metadata is no longer removed |
