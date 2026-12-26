@@ -1,22 +1,38 @@
 {
   "manifest_version": "0.2",
   "name": "tvtropes-mcp",
-  "version": "0.1.0",
-  "description": "TVTropes local mirror + MCP server — background scraper + query interface",
-  "author": { "name": "Sandra Schieder" },
+  "version": "0.2.1",
+  "description": "TVTropes local mirror + MCP server - background scraper + query interface",
+  "author": { "name": "Sandra Schipal" },
   "server": {
     "type": "python",
     "entry_point": "src/tvtropes_mcp/__main__.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run","--directory","${PWD}","python","-m","tvtropes_mcp"],
+      "args": ["run","--directory","${__dirname}","python","-m","tvtropes_mcp"],
       "env": {
-        "PYTHONPATH": "${PWD}/src",
+        "PYTHONPATH": "${__dirname}/src",
         "PYTHONUNBUFFERED": "1"
       }
     }
   },
   "tools": [
-    { "name": "tvtropes-mcp", "description": "TVTropes local mirror + MCP server — background scraper + query interface" }
+    { "name": "trope_search", "description": "Full-text FTS5 search over trope names and descriptions" },
+    { "name": "trope_get", "description": "Full trope page: description, laconic, examples, sub/super/sister/related" },
+    { "name": "work_tropes", "description": "All tropes for a given work (e.g. Series/BreakingBad)" },
+    { "name": "trope_examples", "description": "Examples of a trope filtered by namespace/medium" },
+    { "name": "related_tropes", "description": "Graph traversal: SubTrope, SuperTrope, SisterTrope, Related" },
+    { "name": "namespace_list", "description": "List all namespaces and page counts" },
+    { "name": "random_trope", "description": "Random trope weighted by example count" },
+    { "name": "scraper_status", "description": "Crawl progress, DB size, Ollama backlog" },
+    { "name": "semantic_search", "description": "Vector similarity search via LanceDB + Ollama embeddings" },
+    { "name": "trope_lookup_by_title", "description": "Cross-reference book title against Literature/ namespace" },
+    { "name": "calibre_search", "description": "Search local Calibre library by title or author" },
+    { "name": "calibre_status", "description": "Check if a Calibre library is detected" },
+    { "name": "works_in_namespace", "description": "Browse works by medium (Anime, Film, Series...)" },
+    { "name": "web_search", "description": "Web search via OpenSERP for trope context outside the mirror" },
+    { "name": "show_status_card", "description": "Prefab scraper/database status card" },
+    { "name": "trope_agentic_assist", "description": "Multi-step research plan via MCP sampling" },
+    { "name": "vector_status", "description": "LanceDB vector count plus rebuild job states" }
   ]
 }
