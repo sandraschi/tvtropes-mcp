@@ -17,8 +17,9 @@ import {
   Shield,
   Tv,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { apiGet } from "@/api/client";
 import { LoggerPanel } from "@/components/layout/LoggerPanel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,24 @@ const nav = [
   { to: "/help", label: "Help", icon: HelpCircle },
 ] as const;
 
+/** null until the first answer. */
+function useApiReachable() {
+  const [reachable, setReachable] = useState<boolean | null>(null);
+  useEffect(() => {
+    const check = () =>
+      apiGet("/api/health").then(
+        () => setReachable(true),
+        () => setReachable(false),
+      );
+    void check();
+    const timer = setInterval(check, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  return reachable;
+}
+
 export function AppLayout() {
+  const reachable = useApiReachable();
   const [open, setOpen] = useState(true);
   const [mobile, setMobile] = useState(false);
   const loc = useLocation();
@@ -57,7 +75,6 @@ export function AppLayout() {
           {open && (
             <div className="flex-1">
               <div className="font-bold leading-tight">tvtropes-mcp</div>
-              <div className="text-xs text-muted-foreground">Vite · 10965</div>
             </div>
           )}
           <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setOpen(!open)}>
@@ -118,8 +135,17 @@ export function AppLayout() {
       >
         <header className="hidden md:flex h-14 items-center border-b border-border/60 px-6 bg-background/40 backdrop-blur-sm sticky top-0 z-20">
           <div className="text-sm text-muted-foreground">
-            MCP HTTP proxied at <code className="text-primary">/mcp</code> · API{" "}
-            <code className="text-primary">/api</code>
+            <span
+              className={cn(
+                "inline-block h-2 w-2 rounded-full mr-2",
+                reachable === null ? "bg-zinc-500" : reachable ? "bg-emerald-500" : "bg-red-500",
+              )}
+            />
+            {reachable === null
+              ? "Connecting..."
+              : reachable
+                ? "API reachable"
+                : "API not reachable"}
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto">

@@ -22,6 +22,7 @@ All notable changes to tvtropes-mcp are documented here.
   `dangerouslySetInnerHTML`); covered by `tests/test_content_extractor.py`
 
 ### Changed
+- Every page shows whether the server is reachable. The window used to show the address of the development server.
 - The desktop app no longer crawls tvtropes.org by itself. Press Start on the Home page. The development server and the
   service still start crawling on their own.
 - **CORS locked down** — explicit origins + LAN/Tailscale regex instead of
