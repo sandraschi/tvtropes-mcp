@@ -1,4 +1,4 @@
-#Requires -Version 7
+#Requires -Version 5.1
 <#
 .SYNOPSIS
 Build this repo's .mcpb bundle for Claude Desktop.
@@ -82,7 +82,6 @@ $VerifyScript = Join-Path $McpbDir 'verify_pack.py'
 $entryPointRel = $manifest.server.entry_point
 if (-not $entryPointRel) { throw 'manifest.json has no server.entry_point.' }
 $entryFile = Join-Path $McpbDir $entryPointRel
-if (-not (Test-Path $entryFile)) { throw "manifest.json entry_point resolves to a missing file: $entryFile" }
 
 # Two entry-point styles are both real fleet patterns (see
 # MCPB_PACKAGING_STANDARDS.md section 2.5): a module living under src/<pkg>/
@@ -90,7 +89,12 @@ if (-not (Test-Path $entryFile)) { throw "manifest.json entry_point resolves to 
 # the bundle that does its own sys.path setup and imports the real package
 # (e.g. a run_server.py). Only the first case yields a clean relative path
 # under mcpb/src; detect which one we have from that.
-$entryRelToSrc = [System.IO.Path]::GetRelativePath($StageRoot, $entryFile)
+# 5.1-safe: [System.IO.Path]::GetRelativePath is .NET Core only. Both paths
+# are absolute, so a prefix cut suffices (same as fleet-mcpb-pack.ps1).
+$entryRelToSrc = '..'
+if ($entryFile.StartsWith($StageRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $entryRelToSrc = $entryFile.Substring($StageRoot.Length).TrimStart('\', '/')
+}
 if ($entryRelToSrc.StartsWith('..')) {
     # Standalone wrapper script - verify_pack.py runs it directly via runpy.
     $entryModuleOrFile = $entryFile
@@ -104,6 +108,8 @@ if (-not (Test-Path $SrcPkg)) { throw "Copy source missing: $SrcPkg" }
 New-Item -ItemType Directory -Force -Path $StageRoot | Out-Null
 Copy-Item -Recurse -Force $SrcPkg $StagePkg
 Write-Host "  copied $SrcPkg -> $StagePkg"
+# After the copy: an entry point under mcpb/src exists only from here on.
+if (-not (Test-Path $entryFile)) { throw "manifest.json entry_point resolves to a missing file: $entryFile" }
 
 Step 2 'Strip pollution from the fresh stage'
 Get-ChildItem -Recurse -Path $StageRoot -Include '__pycache__' -Directory -ErrorAction SilentlyContinue |
